@@ -94,10 +94,18 @@ function drawChips() {
   });
   $('r2').innerHTML = p;
 }
+var LIM = 60;
+function redraw() { LIM = 60; window.scrollTo(0, 0); draw(); }
+window.addEventListener('scroll', function () {
+  if (window.innerHeight + window.scrollY > document.body.scrollHeight - 900) {
+    var n = list().length;
+    if (LIM < n) { LIM += 60; draw(); }
+  }
+});
 function draw() {
   drawChips();
   var L = list(), h = '';
-  L.forEach(function (t, i) {
+  L.slice(0, LIM).forEach(function (t, i) {
     h += '<div class="card" data-i="' + i + '"><div class="poster"><img class="p" loading="lazy" src="' + t.img + '" alt=""><span class="tag ' + (t.ty === 'tv' ? 'tv' : 'mv') + '">' + (t.ty === 'tv' ? 'SERIE' : 'FILM') + '</span>' + (LOGO[t.p] ? '<img class="logo" src="' + LOGO[t.p] + '" alt="' + esc(t.p) + '">' : '') + '</div><div class="t">' + esc(t.t) + '</div><div class="g">' + esc(t.g) + '</div></div>';
   });
   $('grid').innerHTML = h;
@@ -112,15 +120,15 @@ function draw() {
 document.addEventListener('click', function (e) {
   var c = e.target.closest ? e.target.closest('[data-type],[data-plat],.card') : null;
   if (!c) { return; }
-  if (c.dataset.type) { S.type = c.dataset.type; draw(); }
-  else if (c.dataset.plat) { S.on[c.dataset.plat] = !S.on[c.dataset.plat]; draw(); }
+  if (c.dataset.type) { S.type = c.dataset.type; redraw(); }
+  else if (c.dataset.plat) { S.on[c.dataset.plat] = !S.on[c.dataset.plat]; redraw(); }
   else if (c.dataset.i != null) {
     var t = list()[+c.dataset.i];
     if (t) { window.location.href = OPEN[t.p](t.t); }
   }
 });
 document.addEventListener('change', function (e) {
-  if (e.target.id === 'gsel') { S.genre = e.target.value; draw(); }
+  if (e.target.id === 'gsel') { S.genre = e.target.value; redraw(); }
 });
 
 /* ---- TMDB: solo contenuti inclusi nell'abbonamento ---- */
@@ -130,50 +138,19 @@ function api(path, params) {
     return r.json();
   });
 }
-function mkItem(x, plat, ty) {
-  return {
-    t: x.title || x.name || '', p: plat, ty: ty,
-    g: (x.genre_ids && x.genre_ids.length && GM[x.genre_ids[0]]) || '',
-    gs: (x.genre_ids || []).map(function (id) { return GM[id]; }).filter(Boolean),
-    img: 'https://image.tmdb.org/t/p/w342' + x.poster_path
-  };
+function fin(o) {
+  o.gs = (o.gi || []).map(function (id) { return GM[id]; }).filter(Boolean);
+  o.g = o.gs[0] || '';
+  o.img = 'https://image.tmdb.org/t/p/w342' + o.pp;
+  return o;
 }
+function raw(x, plat, ty) {
+  return {t: x.title || x.name || '', p: plat, ty: ty, gi: x.genre_ids || [], pp: x.poster_path, d: x.release_date || x.first_air_date || '', pop: x.popularity || 0};
+}
+function mkItem(x, plat, ty) { return fin(raw(x, plat, ty)); }
 function yearAgo() {
   var d = new Date(Date.now() - 365 * 86400000);
   return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-}
-function mix(a, b, n) {
-  var o = [];
-  for (var i = 0; i < Math.max(a.length, b.length); i++) {
-    if (a[i] && a[i].poster_path) { o.push(mkItem(a[i], n, 'movie')); }
-    if (b[i] && b[i].poster_path) { o.push(mkItem(b[i], n, 'tv')); }
-  }
-  return o;
-}
-var PAGES = 4;
-function forProvider(n) {
-  if (!PROV[n]) { return Promise.resolve([]); }
-  var p = '&watch_region=IT&with_watch_providers=' + PROV[n] + '&with_watch_monetization_types=flatrate&sort_by=popularity.desc', d = yearAgo();
-  var jobs = [], pg;
-  function nope() { return {}; }
-  for (pg = 1; pg <= PAGES; pg++) {
-    jobs.push(api('/discover/movie', p + '&page=' + pg + '&primary_release_date.gte=' + d).catch(nope));
-    jobs.push(api('/discover/tv', p + '&page=' + pg + '&first_air_date.gte=' + d).catch(nope));
-  }
-  for (pg = 1; pg <= PAGES; pg++) {
-    jobs.push(api('/discover/movie', p + '&page=' + pg).catch(nope));
-    jobs.push(api('/discover/tv', p + '&page=' + pg).catch(nope));
-  }
-  return Promise.all(jobs).then(function (r) {
-    function pick(off, ty) {
-      var o = [];
-      for (var i = 0; i < PAGES; i++) { o = o.concat(r[off + i * 2 + (ty === 'tv' ? 1 : 0)].results || []); }
-      return o;
-    }
-    var all = mix(pick(0, 'movie'), pick(0, 'tv'), n).concat(mix(pick(PAGES * 2, 'movie'), pick(PAGES * 2, 'tv'), n)), seen = {}, out = [];
-    all.forEach(function (x) { var k = x.ty + x.t; if (!seen[k]) { seen[k] = 1; out.push(x); } });
-    return out.slice(0, 250);
-  });
 }
 function interleave(ls) {
   var o = [], m = 0;
@@ -181,11 +158,65 @@ function interleave(ls) {
   for (var i = 0; i < m; i++) { ls.forEach(function (l) { if (l[i]) { o.push(l[i]); } }); }
   return o;
 }
+/* tutto il catalogo in abbonamento (flatrate) per l'Italia, pagina per pagina */
+function fetchAll() {
+  var out = {}, queue = [], done = 0, total = 0, shown = false;
+  NAMES.forEach(function (n) { out[n] = []; });
+  function params(n, page) {
+    return '&watch_region=IT&with_watch_providers=' + PROV[n] + '&with_watch_monetization_types=flatrate&sort_by=popularity.desc&page=' + page;
+  }
+  function page(n, ty, pg) {
+    return api('/discover/' + ty, params(n, pg)).then(function (r) {
+      (r.results || []).forEach(function (x) { if (x.poster_path) { out[n].push(raw(x, n, ty)); } });
+      return Math.min(r.total_pages || 1, 500);
+    }).catch(function () { return 0; });
+  }
+  function progress() {
+    done++;
+    $('msg').textContent = 'Carico i titoli... ' + Math.min(99, Math.round(done * 100 / Math.max(total, 1))) + '%';
+  }
+  function worker() {
+    var job = queue.shift();
+    if (!job) { return Promise.resolve(); }
+    return job().then(function () { progress(); return worker(); });
+  }
+  var firsts = [];
+  NAMES.forEach(function (n) {
+    if (!PROV[n]) { return; }
+    ['movie', 'tv'].forEach(function (ty) {
+      firsts.push(page(n, ty, 1).then(function (tp) {
+        for (var pg = 2; pg <= tp; pg++) { (function (p2) { queue.push(function () { return page(n, ty, p2); }); })(pg); }
+      }));
+    });
+  });
+  function order() {
+    var d = yearAgo();
+    return interleave(NAMES.map(function (n) {
+      return out[n].slice().sort(function (a, b) {
+        var ra = a.d >= d ? 1 : 0, rb = b.d >= d ? 1 : 0;
+        return rb - ra || b.pop - a.pop;
+      });
+    }));
+  }
+  return Promise.all(firsts).then(function () {
+    total = queue.length;
+    TITLES = order().map(fin); draw();   /* mostra subito le prime pagine */
+    var ws = [];
+    for (var i = 0; i < 10; i++) { ws.push(worker()); }
+    return Promise.all(ws);
+  }).then(function () {
+    var all = order(), seen = {}, res = [];
+    all.forEach(function (x) { var k = x.p + x.ty + x.t; if (!seen[k]) { seen[k] = 1; res.push(x); } });
+    return res.map(fin);
+  });
+}
 function load() {
   try {
-    var c = JSON.parse(localStorage.getItem('cat_tel_cache2'));
+    var c = JSON.parse(localStorage.getItem('cat_tel_cache3'));
     if (c && Date.now() - c.at < 12 * 3600 * 1000 && c.items && c.items.length && c.logos && c.ids && c.gm) {
-      TITLES = c.items; LOGO = c.logos; PROV = c.ids; GM = c.gm; draw(); return;
+      LOGO = c.logos; PROV = c.ids; GM = c.gm;
+      TITLES = c.items.map(function (a) { return fin({t: a[0], p: NAMES[a[1]], ty: a[2] ? 'tv' : 'movie', gi: a[3], pp: a[4]}); });
+      draw(); return;
     }
   } catch (e) {}
   draw();
@@ -200,19 +231,21 @@ function load() {
     })
   ]).then(function (r) {
     GM = r[0]; LOGO = r[1].logos; PROV = r[1].ids;
-    return Promise.all(NAMES.map(forProvider));
-  }).then(function (ls) {
-    TITLES = interleave(ls);
-    try { localStorage.setItem('cat_tel_cache2', JSON.stringify({at: Date.now(), items: TITLES, logos: LOGO, ids: PROV, gm: GM})); } catch (e) {}
-    draw();
-  }).catch(function (e) { $('msg').textContent = 'Errore nel caricare i titoli (' + (e && e.message ? e.message : 'rete') + ')'; });
+    return fetchAll();
+  }).then(function (items) {
+    TITLES = items; draw();
+    try {
+      localStorage.setItem('cat_tel_cache3', JSON.stringify({at: Date.now(), logos: LOGO, ids: PROV, gm: GM,
+        items: items.map(function (o) { return [o.t, NAMES.indexOf(o.p), o.ty === 'tv' ? 1 : 0, o.gi, o.pp]; })}));
+    } catch (e) {}
+  }).catch(function (e) { $('msg').style.display = 'block'; $('msg').textContent = 'Errore nel caricare i titoli (' + (e && e.message ? e.message : 'rete') + ')'; });
 }
 
 /* ---- Ricerca ---- */
 function search(text) {
   text = text.replace(/^\s+|\s+$/g, '');
-  if (!text) { q = ''; SR = []; draw(); return; }
-  q = text; SR = []; $('msg').dataset.s = '1'; draw();
+  if (!text) { q = ''; SR = []; redraw(); return; }
+  q = text; SR = []; $('msg').dataset.s = '1'; redraw();
   api('/search/multi', '&include_adult=false&query=' + encodeURIComponent(text)).then(function (r) {
     var res = (r.results || []).filter(function (x) { return (x.media_type === 'movie' || x.media_type === 'tv') && x.poster_path; }).slice(0, 20);
     return Promise.all(res.map(function (x) {
@@ -224,7 +257,7 @@ function search(text) {
     }));
   }).then(function (a) {
     if (q !== text) { return; }
-    SR = [].concat.apply([], a); $('msg').dataset.s = '0'; draw();
+    SR = [].concat.apply([], a); $('msg').dataset.s = '0'; redraw();
   }).catch(function (e) { $('msg').dataset.s = '0'; err('Errore nella ricerca (' + (e && e.message ? e.message : 'rete') + ')'); draw(); });
 }
 $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.target.blur(); search(e.target.value); } });
