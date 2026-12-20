@@ -96,6 +96,10 @@ ol{margin:0;padding-left:22px}ol li{margin:0 0 8px}
 .ico{display:inline-flex;flex:none}
 .back{background:none;border:0;color:var(--mute);font:inherit;padding:0 0 8px;cursor:pointer}
 @media (prefers-color-scheme:dark){.hh{color:var(--brand)}}
+.prow{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border:.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pav{width:40px;height:40px;border-radius:50%;color:#fff;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none}
+.pn{font-weight:500}.ps{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--mute);font-size:22px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -146,7 +150,7 @@ async function load(session){
 
 /* ---------- schermate ---------- */
 function bar(){var N=S.people.length,tot=N+1,pos=S.step===1?1:2+S.pi;return h('div',{class:'bar'},[h('i',{style:'width:'+Math.round(pos/tot*100)+'%'})])}
-function render(){app.textContent='';app.className=S.step===0?'card auth':S.step===5?'card home':'card';if(S.step===1||S.step===2)app.appendChild(bar());[s0,s1,s2,s3,s4,s5][S.step]();if(S.step>0)app.appendChild(h('p',{id:'warn',class:'err',role:'alert',text:S.warn}));window.scrollTo(0,0)}
+function render(){app.textContent='';app.className=S.step===0?'card auth':S.step===5?'card home':'card';[s0,s1,s2,s3,s4,s5][S.step]();if(S.step>0)app.appendChild(h('p',{id:'warn',class:'err',role:'alert',text:S.warn}));window.scrollTo(0,0)}
 function restr(p){var a=p.al.slice();if(p.altro.trim())a.push(p.altro.trim().toLowerCase());return a}
 
 function s0(){
@@ -177,29 +181,30 @@ function s0(){
  app.appendChild(h('button',{class:'link',text:up?'Ho già un account':'Non ho un account',onclick:function(){S.authMode=up?'in':'up';S.err='';S.info='';render()}}));
 }
 
+var AVC=['#1f4d36','#7a4a08','#3c3489','#993556','#0f6e56','#854f0b'];
+function sumP(p){var t=DIETS[p.d];if(p.al.length)t+=' \u00b7 '+p.al.slice(0,2).join(', ')+(p.al.length>2?'\u2026':'');return t}
 function s1(){
- app.appendChild(h('h1',{text:'Chi mangia?'}));
- app.appendChild(h('p',{class:'sub',text:'Scrivi i nomi di chi sta a tavola. Poi ti chiedo di ognuno dieta e intolleranze.'}));
+ if(S.setupDone)app.appendChild(h('button',{class:'back',text:'\u2190 Home',onclick:function(){syncPeople();S.step=5;render()}}));
+ app.appendChild(h('h1',{text:'Persone'}));
+ app.appendChild(h('p',{class:'sub',text:'Tocca una persona per aprire la sua scheda.'}));
  var l=h('div');
  S.people.forEach(function(p,i){
-  var inp=h('input',{class:'name',value:p.n,'aria-label':'Nome',maxlength:'20',oninput:function(e){p.n=e.target.value;savePeople()}});
-  var kids=[h('div',{class:'av',text:(p.n||'?').charAt(0).toUpperCase()}),inp];
-  if(S.people.length>1)kids.push(h('button',{class:'x','aria-label':'Togli '+p.n,text:'\u00d7',onclick:function(){S.people.splice(i,1);savePeople();render()}}));
-  l.appendChild(h('div',{class:'row'},kids));
+  l.appendChild(h('button',{class:'prow',onclick:function(){S.pi=i;S.showOther=false;S.step=2;render()}},[
+   h('div',{class:'pav',style:'background:'+AVC[i%AVC.length],text:(p.n||'?').charAt(0).toUpperCase()}),
+   h('div',{style:'flex:1;min-width:0'},[h('div',{class:'pn',text:p.n||'Persona'}),h('div',{class:'ps',text:sumP(p)})]),
+   h('span',{class:'chev',text:'\u203a'})]));
  });
  app.appendChild(l);
- app.appendChild(h('button',{class:'btn add',text:'+ Aggiungi persona',onclick:function(){if(S.people.length<10){S.people.push(newPerson('Persona '+(S.people.length+1)));savePeople();render()}}}));
- app.appendChild(h('button',{class:'btn main',text:'Continua',onclick:function(){S.people.forEach(function(p){if(!p.n.trim())p.n='Persona'});syncPeople();S.step=2;S.pi=0;render()}}));
- if(S.people.length&&S.fridge!==null&&S.uid&&S.setupDone)app.appendChild(h('button',{class:'btn',text:'Home',onclick:function(){S.step=5;render()}}));
+ app.appendChild(h('button',{class:'btn add',text:'+ Aggiungi persona',onclick:function(){if(S.people.length<10){S.people.push(newPerson('Persona '+(S.people.length+1)));syncPeople();S.pi=S.people.length-1;S.showOther=false;S.step=2;render()}}}));
+ if(!S.setupDone)app.appendChild(h('button',{class:'btn main',text:'Fatto, vai alla home',onclick:function(){S.people.forEach(function(p){if(!p.n.trim())p.n='Persona'});syncPeople();S.setupDone=true;S.step=5;render()}}));
  app.appendChild(h('button',{class:'link',text:'Esci ('+S.email+')',onclick:function(){SB.auth.signOut()}}));
 }
-
 function s2(){
  var p=S.people[S.pi],last=S.pi===S.people.length-1;
  var isOther=OTHERS.indexOf(DIETS[p.d])>=0;
- app.appendChild(h('p',{class:'who',text:'Persona '+(S.pi+1)+' di '+S.people.length}));
- app.appendChild(h('h1',{text:p.n+', segui una dieta?'}));
- app.appendChild(h('p',{class:'sub',text:'Scegli quella che segui di solito.'}));
+ app.appendChild(h('button',{class:'back',text:'\u2190 Persone',onclick:function(){syncPeople();S.showOther=false;S.step=1;render()}}));
+ app.appendChild(h('div',{class:'row'},[h('div',{class:'pav',style:'background:'+AVC[S.pi%AVC.length],text:(p.n||'?').charAt(0).toUpperCase()}),h('input',{class:'name',value:p.n,'aria-label':'Nome',maxlength:'20',oninput:function(e){p.n=e.target.value;savePeople()}})]));
+ app.appendChild(h('h2',{text:'Dieta'}));
  var o=h('div',{class:'opts'});
  function opt(label,on,fn){o.appendChild(h('button',{class:'opt'+(on?' on':''),text:label,'aria-pressed':on?'true':'false',onclick:fn}))}
  opt(NONE,p.d===0,function(){p.d=0;S.showOther=false;savePeople();render()});
@@ -228,8 +233,8 @@ function s2(){
  app.appendChild(t);
  app.appendChild(h('input',{class:'other',type:'text',value:p.altro,placeholder:'Altro (scrivilo qui)','aria-label':'Altra intolleranza o allergia',maxlength:'60',oninput:function(e){p.altro=e.target.value;savePeople()}}));
  app.appendChild(h('button',{class:'tag'+(p.grave?' on':''),style:'margin-top:12px','aria-pressed':p.grave?'true':'false',text:(p.grave?'\u2713 ':'')+'È un\u2019allergia: niente neanche a fine cottura',onclick:function(){p.grave=!p.grave;savePeople();render()}}));
- app.appendChild(h('button',{class:'btn main',text:'Continua',onclick:function(){syncPeople();S.showOther=false;if(last){S.setupDone=true;S.step=5;S.err=''}else S.pi++;render()}}));
- app.appendChild(h('button',{class:'btn',text:'Indietro',onclick:function(){S.showOther=false;if(S.pi>0)S.pi--;else S.step=1;render()}}));
+ app.appendChild(h('button',{class:'btn main',text:'Fatto',onclick:function(){syncPeople();S.showOther=false;S.step=1;render()}}));
+ if(S.people.length>1)app.appendChild(h('button',{class:'link',style:'color:#a32d2d',text:'Elimina persona',onclick:function(){if(confirm('Eliminare '+p.n+'?')){S.people.splice(S.pi,1);syncPeople();S.step=1;render()}}}));
 }
 
 function addIng(v){v=(v||'').trim().toLowerCase().slice(0,60);if(!v||S.fridge.indexOf(v)>=0)return;S.fridge.push(v);dbAddIng(v)}
