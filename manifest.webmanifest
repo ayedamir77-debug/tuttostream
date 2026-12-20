@@ -1,6 +1,6 @@
 {
-  "name": "Catalogo",
-  "short_name": "Catalogo",
+  "name": "TuttoStream",
+  "short_name": "TuttoStream",
   "description": "Film e serie delle tue piattaforme in un posto solo.",
   "start_url": "./",
   "scope": "./",
