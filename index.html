@@ -53,12 +53,20 @@ var NAMES = ['Netflix', 'Prime Video', 'Disney+', 'NOW', 'HBO Max'];
 var PROV = {'Netflix': 8, 'Prime Video': 119, 'Disney+': 337};
 var PNAME = {'NOW': /^now/i, 'HBO Max': /^(hbo max|max)$/i};
 /* link che su Android aprono l'app se e' installata (altrimenti il sito) */
+/* Su Android forzo l'app con un "intent"; se l'app non c'e' si apre il sito */
+function appLink(pkg, host, path, web) {
+  if (!/Android/i.test(navigator.userAgent)) { return web; }
+  return 'intent://' + host + path + '#Intent;scheme=https;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+}
 var OPEN = {
-  'Netflix': function (t) { return 'https://www.netflix.com/search?q=' + encodeURIComponent(t); },
-  'Prime Video': function (t) { return 'https://www.primevideo.com/search/ref=atv_nb_sug?phrase=' + encodeURIComponent(t); },
-  'Disney+': function (t) { return 'https://www.disneyplus.com/search/' + encodeURIComponent(t); },
+  'Netflix': function (t) {
+    var p = '/search?q=' + encodeURIComponent(t);
+    return /Android/i.test(navigator.userAgent) ? 'intent://www.netflix.com' + p + '#Intent;scheme=nflx;package=com.netflix.mediaclient;S.browser_fallback_url=' + encodeURIComponent('https://www.netflix.com' + p) + ';end' : 'https://www.netflix.com' + p;
+  },
+  'Prime Video': function (t) { var p = '/search?phrase=' + encodeURIComponent(t); return appLink('com.amazon.avod.thirdpartyclient', 'www.primevideo.com', p, 'https://www.primevideo.com' + p); },
+  'Disney+': function (t) { var p = '/search?q=' + encodeURIComponent(t); return appLink('com.disney.disneyplus', 'www.disneyplus.com', p, 'https://www.disneyplus.com' + p); },
   'NOW': function () { return 'https://www.nowtv.it/'; },
-  'HBO Max': function (t) { return 'https://play.max.com/search?q=' + encodeURIComponent(t); }
+  'HBO Max': function (t) { var p = '/search?q=' + encodeURIComponent(t); return appLink('com.wbd.stream', 'play.hbomax.com', p, 'https://play.hbomax.com' + p); }
 };
 var LOGO = {}, GM = {}, TITLES = [], SR = [], q = '';
 var S = {on: {}, type: 'all', genre: ''};
