@@ -1,17 +1,32 @@
 {
-  "name": "Mangia Bene",
-  "short_name": "Mangia Bene",
-  "description": "Un piatto per tutti con quello che hai nel frigo.",
+  "name": "Catalogo",
+  "short_name": "Catalogo",
+  "description": "Film e serie delle tue piattaforme in un posto solo.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#eef1ea",
-  "theme_color": "#1f4d36",
+  "background_color": "#12121a",
+  "theme_color": "#12122a",
   "lang": "it",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
