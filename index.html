@@ -85,10 +85,10 @@ var TRY = {
   'NOW': function (t) {
     var e = encodeURIComponent(t), w = 'https://www.nowtv.it/';
     return [
-      ['Intent senza app indicata', ia('', 'https', 'www.nowtv.it/', w)],
-      ['Intent con ricerca', ia('', 'https', 'www.nowtv.it/search?q=' + e, w)],
-      ['Link normale home', 'https://www.nowtv.it/'],
-      ['Link normale ricerca', 'https://www.nowtv.it/search?q=' + e]
+      ['Apri app NOW (solo app)', 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.nowtv.it;S.browser_fallback_url=' + encodeURIComponent(w) + ';end'],
+      ['Indirizzo nowtv.it nella app NOW', ia('com.nowtv.it', 'https', 'www.nowtv.it/', w)],
+      ['Ricerca nowtv.it nella app NOW', ia('com.nowtv.it', 'https', 'www.nowtv.it/search?q=' + e, w)],
+      ['Schema nowtv://', ia('com.nowtv.it', 'nowtv', 'search?q=' + e, w)]
     ];
   }
 };
