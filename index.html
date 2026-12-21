@@ -81,15 +81,6 @@ var TRY = {
   'Prime Video': function (t) {
     var e = encodeURIComponent(t);
     return [['', ia('com.amazon.avod.thirdpartyclient', 'https', 'app.primevideo.com/search?phrase=' + e, 'https://www.primevideo.com/search?phrase=' + e)]];
-  },
-  'NOW': function (t) {
-    var w = 'https://www.nowtv.it/', f = ';S.browser_fallback_url=' + encodeURIComponent(w) + ';end';
-    return [
-      ['Schema nowtv-it con app', 'intent://home#Intent;scheme=nowtv-it;package=com.nowtv.it' + f],
-      ['Schema nowtv-it normale', 'nowtv-it://home'],
-      ['Schema nowtv con app', 'intent://home#Intent;scheme=nowtv;package=com.nowtv.it' + f],
-      ['Indirizzo tv.client.ott.sky.com con app', 'intent://tv.client.ott.sky.com/#Intent;scheme=https;package=com.nowtv.it' + f]
-    ];
   }
 };
 var LOGO = {}, GM = {}, TITLES = [], SR = [], q = '';
