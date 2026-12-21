@@ -144,6 +144,7 @@ var NOW_API = 'https://umnofttnykxbxfrnbwtw.supabase.co/functions/v1/now-link';
 var SHORT = {'NOW': 'ntv', 'Netflix': 'nfx', 'Disney+': 'dnp', 'HBO Max': 'mxx', 'Prime Video': 'prv'};
 function titleIntent(plat, j) {
   var f = function (web) { return ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end'; };
+  if (plat === 'NOW' && j.type === 'SHOW' && j.serie) { var sl = j.slug || String(j.title || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); return 'intent://www.nowtv.it/watch/asset/tv/' + sl + '/' + j.serie + '#Intent;scheme=https;package=com.nowtv.it' + f('https://www.nowtv.it/'); }
   if (plat === 'NOW' && j.rid && j.type === 'SHOW') { return 'intent://www.nowtv.it/watch/playback/vod/' + j.rid + '#Intent;scheme=https;package=com.nowtv.it' + f('https://www.nowtv.it/'); }
   if (plat === 'NOW' && j.rid) { return 'intent://www.nowtv.it/watch/asset/movies/' + j.rid + '#Intent;scheme=https;package=com.nowtv.it' + f('https://www.nowtv.it/'); }
   if (plat === 'Netflix' && j.nid) { return 'intent://www.netflix.com/title/' + j.nid + '#Intent;scheme=https;package=com.netflix.mediaclient' + f('https://www.netflix.com/title/' + j.nid); }
