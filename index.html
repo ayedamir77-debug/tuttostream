@@ -144,6 +144,7 @@ var NOW_API = 'https://umnofttnykxbxfrnbwtw.supabase.co/functions/v1/now-link';
 var SHORT = {'NOW': 'ntv', 'Netflix': 'nfx', 'Disney+': 'dnp', 'HBO Max': 'mxx', 'Prime Video': 'prv'};
 function titleIntent(plat, j) {
   var f = function (web) { return ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end'; };
+  if (plat === 'NOW' && j.rid && j.type === 'SHOW') { return 'intent://www.nowtv.it/watch/playback/vod/' + j.rid + '#Intent;scheme=https;package=com.nowtv.it' + f('https://www.nowtv.it/'); }
   if (plat === 'NOW' && j.rid) { return 'intent://www.nowtv.it/watch/asset/movies/' + j.rid + '#Intent;scheme=https;package=com.nowtv.it' + f('https://www.nowtv.it/'); }
   if (plat === 'Netflix' && j.nid) { return 'intent://www.netflix.com/title/' + j.nid + '#Intent;scheme=https;package=com.netflix.mediaclient' + f('https://www.netflix.com/title/' + j.nid); }
   if (plat === 'Disney+' && j.uuid) { return 'intent://www.disneyplus.com/browse/entity-' + j.uuid + '#Intent;scheme=https;package=com.disney.disneyplus' + f('https://www.disneyplus.com/browse/entity-' + j.uuid); }
@@ -154,7 +155,7 @@ function titleIntent(plat, j) {
 function openTitleApp(t) {
   var done = false;
   function go(u) { if (!done) { done = true; window.location.href = u; } }
-  var to = setTimeout(function () { go(OPEN[t.p](t.t)); }, 4000);
+  var to = setTimeout(function () { go(OPEN[t.p](t.t)); }, 8000);
   var y = (t.d || '').slice(0, 4);
   fetch(NOW_API + '?p=' + SHORT[t.p] + '&t=' + encodeURIComponent(t.t) + (y ? '&y=' + y : '')).then(function (r) { return r.json(); }).then(function (j) {
     clearTimeout(to);
