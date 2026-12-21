@@ -83,12 +83,12 @@ var TRY = {
     return [['', ia('com.amazon.avod.thirdpartyclient', 'https', 'app.primevideo.com/search?phrase=' + e, 'https://www.primevideo.com/search?phrase=' + e)]];
   },
   'NOW': function (t) {
-    var e = encodeURIComponent(t), w = 'https://www.nowtv.it/';
+    var w = 'https://www.nowtv.it/', f = ';S.browser_fallback_url=' + encodeURIComponent(w) + ';end';
     return [
-      ['Apri app NOW (solo app)', 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.nowtv.it;S.browser_fallback_url=' + encodeURIComponent(w) + ';end'],
-      ['Indirizzo nowtv.it nella app NOW', ia('com.nowtv.it', 'https', 'www.nowtv.it/', w)],
-      ['Ricerca nowtv.it nella app NOW', ia('com.nowtv.it', 'https', 'www.nowtv.it/search?q=' + e, w)],
-      ['Schema nowtv://', ia('com.nowtv.it', 'nowtv', 'search?q=' + e, w)]
+      ['Schema nowtv-it con app', 'intent://home#Intent;scheme=nowtv-it;package=com.nowtv.it' + f],
+      ['Schema nowtv-it normale', 'nowtv-it://home'],
+      ['Schema nowtv con app', 'intent://home#Intent;scheme=nowtv;package=com.nowtv.it' + f],
+      ['Indirizzo tv.client.ott.sky.com con app', 'intent://tv.client.ott.sky.com/#Intent;scheme=https;package=com.nowtv.it' + f]
     ];
   }
 };
