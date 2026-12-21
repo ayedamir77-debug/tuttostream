@@ -141,18 +141,26 @@ function draw() {
   save();
 }
 var NOW_API = 'https://umnofttnykxbxfrnbwtw.supabase.co/functions/v1/now-link';
-function openNow(t) {
-  var home = 'https://www.nowtv.it/';
+var SHORT = {'NOW': 'ntv', 'Netflix': 'nfx', 'Disney+': 'dnp', 'HBO Max': 'mxx', 'Prime Video': 'prv'};
+function titleIntent(plat, j) {
+  var f = function (web) { return ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end'; };
+  if (plat === 'NOW' && j.rid) { return 'intent://www.nowtv.it/watch/playback/vod/' + j.rid + '#Intent;scheme=https;package=com.nowtv.it' + f('https://www.nowtv.it/'); }
+  if (plat === 'Netflix' && j.nid) { return 'intent://www.netflix.com/title/' + j.nid + '#Intent;scheme=nflx;package=com.netflix.mediaclient' + f('https://www.netflix.com/title/' + j.nid); }
+  if (plat === 'Disney+' && j.uuid) { return 'intent://www.disneyplus.com/browse/entity-' + j.uuid + '#Intent;scheme=https;package=com.disney.disneyplus' + f('https://www.disneyplus.com/browse/entity-' + j.uuid); }
+  if (plat === 'HBO Max' && j.uuid) { var k = j.type === 'SHOW' ? 'show' : 'movie'; return 'intent://play.hbomax.com/' + k + '/' + j.uuid + '#Intent;scheme=https;package=com.wbd.stream' + f('https://play.hbomax.com/' + k + '/' + j.uuid); }
+  if (plat === 'Prime Video' && j.url) { var m = j.url.match(/detail\?gti=([^&]+)/); if (m) { return 'intent://app.primevideo.com/detail?gti=' + m[1] + '#Intent;scheme=https;package=com.amazon.avod.thirdpartyclient' + f(j.url); } }
+  return null;
+}
+function openTitleApp(t) {
   var done = false;
   function go(u) { if (!done) { done = true; window.location.href = u; } }
-  var to = setTimeout(function () { go(OPEN['NOW'](t.t)); }, 4000);
+  var to = setTimeout(function () { go(OPEN[t.p](t.t)); }, 4000);
   var y = (t.d || '').slice(0, 4);
-  fetch(NOW_API + '?t=' + encodeURIComponent(t.t) + (y ? '&y=' + y : '')).then(function (r) { return r.json(); }).then(function (j) {
+  fetch(NOW_API + '?p=' + SHORT[t.p] + '&t=' + encodeURIComponent(t.t) + (y ? '&y=' + y : '')).then(function (r) { return r.json(); }).then(function (j) {
     clearTimeout(to);
-    if (j && j.found && j.rid) {
-      go('intent://www.nowtv.it/watch/playback/vod/' + j.rid + '#Intent;scheme=https;package=com.nowtv.it;S.browser_fallback_url=' + encodeURIComponent(home) + ';end');
-    } else { go(OPEN['NOW'](t.t)); }
-  }).catch(function () { clearTimeout(to); go(OPEN['NOW'](t.t)); });
+    var u = j && j.found ? titleIntent(t.p, j) : null;
+    go(u || OPEN[t.p](t.t));
+  }).catch(function () { clearTimeout(to); go(OPEN[t.p](t.t)); });
 }
 document.addEventListener('click', function (e) {
   var c = e.target.closest ? e.target.closest('[data-type],[data-plat],.card') : null;
@@ -161,7 +169,7 @@ document.addEventListener('click', function (e) {
   else if (c.dataset.plat) { S.on[c.dataset.plat] = !S.on[c.dataset.plat]; redraw(); }
   else if (c.dataset.i != null) {
     var t = list()[+c.dataset.i];
-    if (t && t.p === 'NOW' && /Android/i.test(navigator.userAgent)) { openNow(t); }
+    if (t && SHORT[t.p] && /Android/i.test(navigator.userAgent)) { openTitleApp(t); }
     else if (t && TRY[t.p] && /Android/i.test(navigator.userAgent) && TRY[t.p](t.t).length === 1) { window.location.href = TRY[t.p](t.t)[0][1]; }
     else if (t && TRY[t.p] && /Android/i.test(navigator.userAgent)) {
       var h = '<h3>' + t.t.replace(/</g, '&lt;') + '</h3><p>Prova uno alla volta e dimmi il numero che apre NOW:</p>';
