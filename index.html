@@ -161,6 +161,17 @@ function openTitleApp(t) {
   fetch(NOW_API + '?p=' + SHORT[t.p] + '&t=' + encodeURIComponent(t.t) + (y ? '&y=' + y : '')).then(function (r) { return r.json(); }).then(function (j) {
     clearTimeout(to);
     var u = j && j.found ? titleIntent(t.p, j) : null;
+    if (u && t.p === 'HBO Max') {
+      var now = Date.now(), last = 0;
+      try { last = +localStorage.getItem('hboWarm') || 0; } catch (x) {}
+      try { localStorage.setItem('hboWarm', String(now)); } catch (x) {}
+      if (now - last > 600000) {
+        done = true;
+        window.location.href = 'intent://play.hbomax.com/#Intent;scheme=https;package=com.wbd.stream;end';
+        setTimeout(function () { window.location.href = u; }, 3500);
+        return;
+      }
+    }
     go(u || OPEN[t.p](t.t));
   }).catch(function () { clearTimeout(to); go(OPEN[t.p](t.t)); });
 }
