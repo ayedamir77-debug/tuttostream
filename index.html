@@ -148,7 +148,7 @@ function titleIntent(plat, j) {
   if (plat === 'Netflix' && j.nid) { return 'intent://www.netflix.com/watch/' + j.nid + '#Intent;scheme=https;package=com.netflix.mediaclient' + f('https://www.netflix.com/watch/' + j.nid); }
   if (plat === 'Disney+' && j.uuid) { return 'intent://www.disneyplus.com/play/' + j.uuid + '#Intent;scheme=https;package=com.disney.disneyplus' + f('https://www.disneyplus.com/play/' + j.uuid); }
   if (plat === 'HBO Max' && j.uuid) { var k = j.type === 'SHOW' ? 'show' : 'movie'; return 'intent://play.hbomax.com/' + k + '/' + j.uuid + '#Intent;scheme=https;package=com.wbd.stream' + f('https://play.hbomax.com/' + k + '/' + j.uuid); }
-  if (plat === 'Prime Video' && j.url) { var m = j.url.match(/detail\?gti=([^&]+)/); if (m) { return 'intent://app.primevideo.com/detail?gti=' + m[1] + '&autoplay=1#Intent;scheme=https;package=com.amazon.avod.thirdpartyclient' + f(j.url); } }
+  if (plat === 'Prime Video' && j.url) { var m = j.url.match(/detail\?gti=([^&]+)/); if (m) { return 'intent://app.primevideo.com/watch?gti=' + m[1] + '#Intent;scheme=https;package=com.amazon.avod.thirdpartyclient' + f(j.url); } }
   return null;
 }
 function openTitleApp(t) {
