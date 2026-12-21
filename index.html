@@ -12,6 +12,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#12121a;color:#f2f2f2;font-family:system-ui,-apple-system,Roboto,Arial,sans-serif}
+#ps{position:fixed;left:0;right:0;bottom:0;top:0;background:rgba(0,0,0,.6);display:none;z-index:20;align-items:flex-end}#pb{width:100%;background:#1d2048;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}#pb h3{margin:0 0 4px;font-size:18px}#pb p{margin:0 0 12px;color:#aab;font-size:14px}#pb a{display:block;padding:14px;margin-bottom:8px;border-radius:12px;background:#2e3270;color:#fff;text-decoration:none;font-size:16px}#pb .x{background:#444}
 #head{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#1d2048,#12122a);padding:calc(10px + env(safe-area-inset-top)) 12px 10px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 #srow{display:flex;gap:8px}
 #q{flex:1;min-width:0;font-size:17px;padding:12px 14px;border-radius:14px;border:0;background:#262a58;color:#fff;outline:none}
@@ -47,6 +48,7 @@ select.chip{appearance:none;-webkit-appearance:none;font-family:inherit}
 <div id="msg">Carico i titoli...</div>
 <div id="grid"></div>
 <div id="err"></div>
+<div id="ps"><div id="pb"></div></div>
 <script>
 var TMDB_KEY = '5e298a74d8be0ac6a590f9eaf348f467';
 var NAMES = ['Netflix', 'Prime Video', 'Disney+', 'NOW', 'HBO Max'];
@@ -67,6 +69,29 @@ var OPEN = {
   'Disney+': function (t) { var p = '/search?q=' + encodeURIComponent(t); return appLink('com.disney.disneyplus', 'www.disneyplus.com', p, 'https://www.disneyplus.com' + p); },
   'NOW': function () { return 'https://www.nowtv.it/'; },
   'HBO Max': function (t) { var p = '/search?q=' + encodeURIComponent(t); return appLink('com.wbd.stream', 'play.hbomax.com', p, 'https://play.hbomax.com' + p); }
+};
+function ia(pkg, scheme, rest, web) {
+  return 'intent://' + rest + '#Intent;scheme=' + scheme + ';' + (pkg ? 'package=' + pkg + ';' : '') + 'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+}
+var TRY = {
+  'Netflix': function (t) {
+    var e = encodeURIComponent(t), w = 'https://www.netflix.com/search?q=' + e;
+    return [
+      ['App con indirizzo https', ia('com.netflix.mediaclient', 'https', 'www.netflix.com/search?q=' + e, w)],
+      ['Indirizzo nflx://', 'nflx://www.netflix.com/search?q=' + e],
+      ['nflx con Search maiuscolo', ia('com.netflix.mediaclient', 'nflx', 'www.netflix.com/Search?q=' + e, w)],
+      ['Link normale (browser o app)', w]
+    ];
+  },
+  'Prime Video': function (t) {
+    var e = encodeURIComponent(t), w = 'https://www.primevideo.com/search?phrase=' + e;
+    return [
+      ['App con app.primevideo.com', ia('com.amazon.avod.thirdpartyclient', 'https', 'app.primevideo.com/search?phrase=' + e, w)],
+      ['Schema aiv://', ia('com.amazon.avod.thirdpartyclient', 'aiv', 'aiv/search?phrase=' + e, w)],
+      ['Schema primevideo://', 'primevideo://search?phrase=' + e],
+      ['Link normale (browser o app)', w]
+    ];
+  }
 };
 var LOGO = {}, GM = {}, TITLES = [], SR = [], q = '';
 var S = {on: {}, type: 'all', genre: ''};
@@ -132,7 +157,14 @@ document.addEventListener('click', function (e) {
   else if (c.dataset.plat) { S.on[c.dataset.plat] = !S.on[c.dataset.plat]; redraw(); }
   else if (c.dataset.i != null) {
     var t = list()[+c.dataset.i];
-    if (t) { window.location.href = OPEN[t.p](t.t); }
+    if (t && TRY[t.p] && /Android/i.test(navigator.userAgent)) {
+      var h = '<h3>' + t.t.replace(/</g, '&lt;') + '</h3><p>Prova uno alla volta e dimmi il numero che apre l\'app:</p>';
+      TRY[t.p](t.t).forEach(function (m, i) { h += '<a href="' + m[1].replace(/"/g, '&quot;') + '">' + (i + 1) + ') ' + m[0] + '</a>'; });
+      h += '<a class="x" href="#" id="pc">Chiudi</a>';
+      $('pb').innerHTML = h; $('ps').style.display = 'flex';
+      $('pc').addEventListener('click', function (ev) { ev.preventDefault(); $('ps').style.display = 'none'; });
+    }
+    else if (t) { window.location.href = OPEN[t.p](t.t); }
   }
 });
 document.addEventListener('change', function (e) {
