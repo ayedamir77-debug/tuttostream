@@ -77,10 +77,10 @@ var TRY = {
   'NOW': function (t) {
     var f = ';S.browser_fallback_url=' + encodeURIComponent('https://www.nowtv.it/') + ';end';
     return [
-      ['Solo app, senza azione', 'intent:#Intent;package=com.nowtv.it' + f],
-      ['Azione MAIN senza categoria', 'intent:#Intent;action=android.intent.action.MAIN;package=com.nowtv.it' + f],
-      ['android-app://', 'android-app://com.nowtv.it'],
-      ['Componente della app', 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;component=com.nowtv.it/com.nowtv.view.activity.SplashActivity' + f]
+      ['Schema nowtv-it://open con app', 'intent://open#Intent;scheme=nowtv-it;package=com.nowtv.it' + f],
+      ['nowtv.it/watch/asset con app', 'intent://www.nowtv.it/watch/asset#Intent;scheme=https;package=com.nowtv.it' + f],
+      ['nowtv.it/deeplink con app', 'intent://www.nowtv.it/deeplink#Intent;scheme=https;package=com.nowtv.it' + f],
+      ['nowtv-it://open normale', 'nowtv-it://open']
     ];
   },
   'Netflix': function (t) {
