@@ -31,6 +31,13 @@ select.chip{appearance:none;-webkit-appearance:none;font-family:inherit}
 @media (min-width:600px){#grid{grid-template-columns:repeat(5,1fr);gap:16px 12px;padding:14px 18px 90px}#head{padding-left:18px;padding-right:18px}}
 @media (min-width:900px){#grid{grid-template-columns:repeat(6,1fr)}}
 @media (min-width:1200px){#grid{grid-template-columns:repeat(7,1fr)}}
+#gs{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.6);display:none;z-index:25;align-items:flex-end}
+#gb{width:100%;max-height:75%;overflow:auto;background:#1d2048;border-radius:20px 20px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom))}
+#gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+#gh b{font-size:19px;font-weight:600}#gx{color:#9aa0d0;font-size:15px;padding:6px 4px}
+#gl{display:flex;flex-wrap:wrap;gap:9px}
+.gc{background:#262a58;color:#b4b8e0;font-size:16px;padding:9px 16px;border-radius:22px;border:2px solid transparent}
+.gc.on{background:linear-gradient(90deg,#3b5bdb,#7048e8);color:#fff}
 #ob{position:fixed;left:0;right:0;top:0;bottom:0;background:#12121a;z-index:30;display:none;overflow:auto}
 #obi{max-width:560px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px 40px}
 #obi h2{margin:0 0 6px;font-size:24px}
@@ -72,6 +79,8 @@ html.ftv .tag{font-size:11px}
 html.ftv .logo{width:26px;height:26px}
 html.ftv #obi{max-width:760px}
 html.ftv .obr{font-size:22px}
+html.ftv #gb{max-width:900px;margin:0 auto}
+html.ftv .gc{font-size:20px}
 html.ftv :focus{outline:4px solid #fff;outline-offset:2px;border-radius:10px}
 html.ftv .card:focus{outline:none}
 html.ftv .card:focus .poster{outline:4px solid #fff;transform:scale(1.04)}
@@ -87,6 +96,7 @@ html.ftv .card:focus .poster{outline:4px solid #fff;transform:scale(1.04)}
 <div id="grid"></div>
 <div id="err"></div>
 <div id="ob"><div id="obi"><h2>Quali app hai?</h2><p>Scegli le piattaforme che vuoi vedere nel catalogo.</p><div id="obl"></div><div id="obw" aria-live="polite"></div><button id="obgo">Continua</button><a id="obx" href="#">Annulla</a></div></div>
+<div id="gs"><div id="gb"><div id="gh"><b>Generi</b><span id="gx" role="button">Chiudi</span></div><div id="gl"></div></div></div>
 <div id="ps"><div id="pb"></div></div>
 <script>
 var TMDB_KEY = '5e298a74d8be0ac6a590f9eaf348f467';
@@ -106,8 +116,14 @@ if (BR) { document.documentElement.className += ' app'; }
 if (FTV) { document.documentElement.className += ' ftv'; }
 function ftvWarm(pk) { if (window.FireTV && window.FireTV.warm) { window.FireTV.warm(pk); } }
 function ftvGo(u) { if (window.FireTV && window.FireTV.open) { window.FireTV.open(u); } else { window.location.href = u; } }
+function ovlOk(x) {
+  var o = document.getElementById('ob'), g = document.getElementById('gs');
+  if (o && o.style.display === 'block') { return o.contains(x); }
+  if (g && g.style.display === 'flex') { return g.contains(x); }
+  return true;
+}
 if (FTV) {
-  var FOC = '.card,[data-type],[data-plat],[data-ob],.obr,#obgo,#obx,#go,#q,select,button,a.x';
+  var FOC = '.card,[data-type],[data-plat],[data-ob],[data-gen],.gc,#gx,.obr,#obgo,#obx,#go,#q,select,button,a.x';
   var mark = function () { var n = document.querySelectorAll(FOC); for (var i = 0; i < n.length; i++) { if (!n[i].hasAttribute('tabindex')) { n[i].setAttribute('tabindex', '0'); } } };
   new MutationObserver(mark).observe(document.body, {childList: true, subtree: true});
   document.addEventListener('DOMContentLoaded', mark);
@@ -117,7 +133,7 @@ if (FTV) {
     if (k === 13 && a && a !== document.body && a.id !== 'q') { e.preventDefault(); a.click(); return; }
     if (!dir) { return; }
     if (a && a.id === 'q' && (dir === 'l' || dir === 'r')) { return; }
-    var els = Array.prototype.slice.call(document.querySelectorAll(FOC)).filter(function (x) { var r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(x).visibility !== 'hidden' && (document.getElementById('ob').style.display !== 'block' || document.getElementById('ob').contains(x)); });
+    var els = Array.prototype.slice.call(document.querySelectorAll(FOC)).filter(function (x) { var r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(x).visibility !== 'hidden' && ovlOk(x); });
     if (!els.length) { return; }
     e.preventDefault();
     if (!a || a === document.body || els.indexOf(a) < 0) { els[0].focus(); return; }
@@ -183,9 +199,7 @@ function drawChips() {
   [['all', 'Tutto'], ['movie', 'Film'], ['tv', 'Serie']].forEach(function (x) {
     h += '<div class="chip' + (S.type === x[0] ? ' on' : '') + '" data-type="' + x[0] + '">' + x[1] + '</div>';
   });
-  var go = '<option value="">Tutti i generi</option>';
-  genres().forEach(function (g) { go += '<option' + (g === S.genre ? ' selected' : '') + '>' + esc(g) + '</option>'; });
-  h += '<select class="chip' + (S.genre ? ' on' : '') + '" id="gsel">' + go + '</select>';
+  h += '<div class="chip' + (S.genre ? ' on' : '') + '" data-gen="1">' + esc(S.genre || 'Tutti i generi') + ' &#9662;</div>';
   $('r1').innerHTML = h;
   var p = '';
   (SEL || NAMES).forEach(function (n) {
@@ -299,6 +313,19 @@ document.addEventListener('click', function (e) {
     }
     else if (t) { window.location.href = OPEN[t.p](t.t); }
   }
+});
+function openGen() {
+  var h = '<div class="gc' + (S.genre ? '' : ' on') + '" data-g="">Tutti i generi</div>';
+  genres().forEach(function (g) { h += '<div class="gc' + (g === S.genre ? ' on' : '') + '" data-g="' + esc(g) + '">' + esc(g) + '</div>'; });
+  $('gl').innerHTML = h; $('gs').style.display = 'flex';
+  if (FTV) { var f = document.querySelector('#gl .gc.on'); if (f) { f.focus(); } }
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.closest && t.closest('[data-gen]')) { openGen(); return; }
+  if (t.id === 'gs' || t.id === 'gx') { $('gs').style.display = 'none'; return; }
+  var c = t.closest ? t.closest('.gc') : null;
+  if (c) { S.genre = c.getAttribute('data-g') || ''; $('gs').style.display = 'none'; redraw(); }
 });
 document.addEventListener('change', function (e) {
   if (e.target.id === 'gsel') { S.genre = e.target.value; redraw(); }
