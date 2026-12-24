@@ -238,10 +238,10 @@ function openTitleApp(t) {
       var now = Date.now(), last = 0;
       try { last = +localStorage.getItem('hboWarm') || 0; } catch (x) {}
       try { localStorage.setItem('hboWarm', String(now)); } catch (x) {}
-      if (now - last > 600000) {
+      if (now - last > 120000) {
         done = true;
         window.location.href = 'intent://play.hbomax.com/#Intent;scheme=https;package=com.wbd.stream;end';
-        setTimeout(function () { window.location.href = u; }, 3500);
+        setTimeout(function () { window.location.href = u; }, 7000);
         return;
       }
     }
