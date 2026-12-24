@@ -211,10 +211,6 @@ function ftvIntent(plat, j) {
   if (plat === 'HBO Max' && j.uuid) { return 'intent://play.hbomax.com/' + (j.type === 'SHOW' ? 'show' : 'movie') + '/' + j.uuid + '#Intent;scheme=https' + tail; }
   if (plat === 'Disney+' && j.uuid) { return 'intent://www.disneyplus.com/browse/entity-' + j.uuid + '#Intent;scheme=https' + tail; }
   if (plat === 'Prime Video' && j.url) { var m = j.url.match(/detail\?gti=([^&]+)/); if (m) { return 'intent://app.primevideo.com/detail?gti=' + m[1] + '#Intent;scheme=https' + tail; } }
-  if (plat === 'NOW') {
-    if (j.type === 'SHOW' && j.serie) { sl = j.slug || String(j.title || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); return 'intent://www.nowtv.it/watch/asset/tv/' + sl + '/' + j.serie + '#Intent;scheme=https' + tail; }
-    if (j.rid) { return 'intent://www.nowtv.it/watch/asset/movies/' + j.rid + '#Intent;scheme=https' + tail; }
-  }
   return null;
 }
 function ftvOpenTitle(t, j) {
