@@ -15,7 +15,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
-    static final String URL = "https://ayedamir77-debug.github.io/tuttostream/?tv=1";
+    static final String URL = "https://ayedamir77-debug.github.io/tuttostream/";
     WebView web;
 
     class Bridge {
@@ -28,6 +28,21 @@ public class MainActivity extends Activity {
                     if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); }
                 } catch (Exception e) { }
             } });
+        }
+
+        @JavascriptInterface
+        public String installed(String csv) {
+            StringBuilder out = new StringBuilder();
+            for (String pkg : csv.split(",")) {
+                pkg = pkg.trim();
+                if (pkg.length() == 0) { continue; }
+                try {
+                    getPackageManager().getPackageInfo(pkg, 0);
+                    if (out.length() > 0) { out.append(','); }
+                    out.append(pkg);
+                } catch (Exception e) { }
+            }
+            return out.toString();
         }
 
         @JavascriptInterface
@@ -44,6 +59,15 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             Toast.makeText(this, "Non riesco ad aprire l'app", Toast.LENGTH_LONG).show();
         }
+    }
+
+    boolean isTv() {
+        try {
+            android.app.UiModeManager um = (android.app.UiModeManager) getSystemService(UI_MODE_SERVICE);
+            if (um != null && um.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) { return true; }
+        } catch (Exception e) { }
+        return getPackageManager().hasSystemFeature("android.software.leanback")
+            || getPackageManager().hasSystemFeature("amazon.hardware.fire_tv");
     }
 
     @Override
@@ -68,7 +92,7 @@ public class MainActivity extends Activity {
                 return false;
             }
         });
-        web.loadUrl(URL);
+        web.loadUrl(URL + (isTv() ? "?tv=1" : "?app=1"));
         web.requestFocus();
     }
 
