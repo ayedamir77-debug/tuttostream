@@ -17,7 +17,7 @@
     <application android:label="TuttoStream" android:icon="@drawable/icon" android:banner="@drawable/banner"
         android:usesCleartextTraffic="false" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true"
-            android:theme="@android:style/Theme.NoTitleBar"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|navigation"
             android:launchMode="singleTask">
             <intent-filter>

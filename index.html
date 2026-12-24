@@ -55,6 +55,7 @@ select.chip{appearance:none;-webkit-appearance:none;font-family:inherit}
 .g{font-size:11px;color:#8a8a98}
 #msg{padding:30px 20px;text-align:center;color:#9a9aa8;font-size:16px}
 #err{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:12px 16px;border-radius:14px;background:#8a2f3a;color:#fff;font-size:15px;display:none;z-index:9}
+html.app #head{padding-top:10px}
 html.ftv body{font-size:16px}
 html.ftv #head{position:static;padding:14px 40px 8px;box-shadow:none;background:#12121a}
 html.ftv #srow{gap:12px}
@@ -101,6 +102,7 @@ function appLink(pkg, host, path, web) {
 
 var FTV = /[?&]tv=1/.test(location.search);
 var BR = (window.FireTV && window.FireTV.installed) ? window.FireTV : null;
+if (BR) { document.documentElement.className += ' app'; }
 if (FTV) { document.documentElement.className += ' ftv'; }
 function ftvWarm(pk) { if (window.FireTV && window.FireTV.warm) { window.FireTV.warm(pk); } }
 function ftvGo(u) { if (window.FireTV && window.FireTV.open) { window.FireTV.open(u); } else { window.location.href = u; } }
