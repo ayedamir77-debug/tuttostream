@@ -43,13 +43,24 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void lookup(final int id, final String p, final String t, final int year) {
+        public void lookup(final int id, final String p, final String t, final int year, final String country, final String lang) {
             new Thread(new Runnable() { public void run() {
                 String out;
-                try { out = jw(p, t, year); } catch (Exception e) { out = "{\"error\":\"rete\"}"; }
+                try { out = jw(p, t, year, country, lang); } catch (Exception e) { out = "{\"error\":\"rete\"}"; }
                 final String js = "window.__jwDone(" + id + "," + JSONObject.quote(out) + ")";
                 runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript(js, null); } });
             } }).start();
+        }
+
+        @JavascriptInterface
+        public void web(final String url) {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) { }
+            } });
         }
 
         @JavascriptInterface
@@ -94,10 +105,12 @@ public class MainActivity extends Activity {
         return m.groupCount() > 0 ? m.group(1) : m.group();
     }
 
-    String jw(String p, String t, int year) throws Exception {
+    String jw(String p, String t, int year, String country, String lang) throws Exception {
+        if (country == null || !country.matches("[A-Z]{2}")) { country = "IT"; }
+        if (lang == null || !lang.matches("[a-z]{2}")) { lang = "it"; }
         if (t.length() > 120) { t = t.substring(0, 120); }
         JSONObject body = new JSONObject();
-        body.put("query", JWQ);
+        body.put("query", JWQ.replace("country:IT", "country:" + country).replace("language:it", "language:" + lang));
         body.put("variables", new JSONObject().put("s", t));
         HttpURLConnection c = (HttpURLConnection) new URL("https://apis.justwatch.com/graphql").openConnection();
         c.setRequestMethod("POST");
