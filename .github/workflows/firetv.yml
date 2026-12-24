@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths: ['firetv/**', '.github/workflows/firetv.yml']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,5 +15,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - run: cd firetv && gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with: { name: tuttostream-firetv, path: firetv/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Pubblica APK
+        run: |
+          mkdir -p tv
+          cp firetv/app/build/outputs/apk/debug/app-debug.apk tv/tuttostream-tv.apk
+          git config user.name "build"
+          git config user.email "build@users.noreply.github.com"
+          git add tv/tuttostream-tv.apk
+          git commit -m "APK Fire TV" || true
+          git pull --rebase origin main
+          git push origin HEAD:main
