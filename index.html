@@ -247,12 +247,18 @@ function ftvOpenTitle(t, j) {
     setTimeout(function () { ftvGo(u); }, 6000);
   } else { ftvGo(u); }
 }
+var JWCB = {}, JWN = 0;
+window.__jwDone = function (id, str) { var f = JWCB[id]; delete JWCB[id]; if (f) { try { f(JSON.parse(str)); } catch (e) { f(null); } } };
+function jwLookup(plat, title, y) {
+  if (BR && BR.lookup) { return new Promise(function (res) { var id = ++JWN; JWCB[id] = res; BR.lookup(id, SHORT[plat], title, y ? +y : 0); }); }
+  return fetch(NOW_API + '?p=' + SHORT[plat] + '&t=' + encodeURIComponent(title) + (y ? '&y=' + y : '')).then(function (r) { return r.json(); });
+}
 function openTitleApp(t) {
   var done = false;
   function go(u) { if (!done) { done = true; window.location.href = u; } }
   var to = setTimeout(function () { if (FTV) { done = true; ftvWarm(FPK[t.p]); } else { go(OPEN[t.p](t.t)); } }, 8000);
   var y = (t.d || '').slice(0, 4);
-  fetch(NOW_API + '?p=' + SHORT[t.p] + '&t=' + encodeURIComponent(t.t) + (y ? '&y=' + y : '')).then(function (r) { return r.json(); }).then(function (j) {
+  jwLookup(t.p, t.t, y).then(function (j) {
     clearTimeout(to);
     if (FTV) { done = true; if (j && j.found) { ftvOpenTitle(t, j); } else { ftvWarm(FPK[t.p]); } return; }
     var u = j && j.found ? titleIntent(t.p, j) : null;

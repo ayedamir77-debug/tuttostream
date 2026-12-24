@@ -2,7 +2,7 @@ name: Build Fire TV APK
 on:
   workflow_dispatch:
   push:
-    paths: ['firetv/**', '.github/workflows/firetv.yml']
+    paths: ['firetv/**', 'index.html', '.github/workflows/firetv.yml']
 permissions:
   contents: write
 jobs:
@@ -14,6 +14,8 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
+      - name: Copia la pagina dentro l'app
+        run: mkdir -p firetv/app/src/main/assets/www && cp index.html icon-192.png icon-512.png firetv/app/src/main/assets/www/
       - run: cd firetv && gradle assembleDebug --no-daemon
       - name: Build release (AAB e APK) per gli store
         continue-on-error: true
