@@ -17,6 +17,8 @@ html,body{margin:0;background:#12121a;color:#f2f2f2;font-family:system-ui,-apple
 #srow{display:flex;gap:8px}
 #q{flex:1;min-width:0;font-size:17px;padding:12px 14px;border-radius:14px;border:0;background:#262a58;color:#fff;outline:none}
 #q::placeholder{color:#8f93c9}
+#plat{border:0;border-radius:14px;width:48px;background:#262a58;color:#cfd6f5;display:flex;align-items:center;justify-content:center;padding:0}
+#plat svg{width:24px;height:24px}
 #go{border:0;border-radius:14px;width:48px;background:linear-gradient(135deg,#4dabf7,#3b5bdb);color:#fff;font-size:20px}
 .row{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
 .row::-webkit-scrollbar{display:none}
@@ -58,6 +60,7 @@ html.ftv #head{position:static;padding:14px 40px 8px;box-shadow:none;background:
 html.ftv #srow{gap:12px}
 html.ftv #q{font-size:18px;padding:10px 16px}
 html.ftv #go{width:56px;font-size:22px}
+html.ftv #plat{width:56px}
 html.ftv .row{padding:8px 0 2px;gap:10px;overflow:visible;flex-wrap:wrap}
 html.ftv .chip{font-size:16px;padding:6px 16px}
 html.ftv .chip img{width:20px;height:20px}
@@ -186,7 +189,7 @@ function drawChips() {
   (SEL || NAMES).forEach(function (n) {
     p += '<div class="chip' + (S.on[n] ? ' on' : ' off') + '" data-plat="' + esc(n) + '">' + (LOGO[n] ? '<img src="' + LOGO[n] + '" alt="">' : '') + esc(n) + '</div>';
   });
-  if (BR) { p += '<div class="chip" data-ob="1">Piattaforme</div>'; }
+  if (BR) { p = ''; $('r2').style.display = 'none'; if (!$('plat')) { var b = document.createElement('button'); b.id = 'plat'; b.setAttribute('data-ob', '1'); b.setAttribute('aria-label', 'Scegli le piattaforme'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>'; $('srow').appendChild(b); } }
   $('r2').innerHTML = p;
 }
 var LIM = 60;
