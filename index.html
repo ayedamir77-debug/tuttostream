@@ -37,17 +37,22 @@ select.chip{appearance:none;-webkit-appearance:none;font-family:inherit}
 .g{font-size:11px;color:#8a8a98}
 #msg{padding:30px 20px;text-align:center;color:#9a9aa8;font-size:16px}
 #err{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:12px 16px;border-radius:14px;background:#8a2f3a;color:#fff;font-size:15px;display:none;z-index:9}
-html.ftv body{font-size:22px}
-html.ftv #grid{grid-template-columns:repeat(6,1fr);gap:22px 16px;padding:18px 32px 120px}
-html.ftv #head{padding:18px 32px 14px}
-html.ftv .t{font-size:18px;line-height:22px;height:44px}
-html.ftv .g{font-size:15px}
-html.ftv .chip{font-size:20px;padding:10px 20px}
-html.ftv #q{font-size:22px;padding:14px 18px}
-html.ftv #go{width:72px;font-size:28px}
-html.ftv :focus{outline:5px solid #fff;outline-offset:3px;border-radius:12px}
-html.ftv .card:focus .poster{outline:5px solid #fff}
+html.ftv body{font-size:16px}
+html.ftv #head{position:static;padding:14px 40px 8px;box-shadow:none;background:#12121a}
+html.ftv #srow{gap:12px}
+html.ftv #q{font-size:18px;padding:10px 16px}
+html.ftv #go{width:56px;font-size:22px}
+html.ftv .row{padding:8px 0 2px;gap:10px;overflow:visible;flex-wrap:wrap}
+html.ftv .chip{font-size:16px;padding:6px 16px}
+html.ftv .chip img{width:20px;height:20px}
+html.ftv #grid{grid-template-columns:repeat(7,1fr);gap:18px 14px;padding:12px 40px 80px}
+html.ftv .t{font-size:14px;line-height:17px;height:34px}
+html.ftv .g{font-size:12px}
+html.ftv .tag{font-size:11px}
+html.ftv .logo{width:26px;height:26px}
+html.ftv :focus{outline:4px solid #fff;outline-offset:2px;border-radius:10px}
 html.ftv .card:focus{outline:none}
+html.ftv .card:focus .poster{outline:4px solid #fff;transform:scale(1.04)}
 </style>
 </head>
 <body>
@@ -74,6 +79,7 @@ function appLink(pkg, host, path, web) {
 
 var FTV = /[?&]tv=1/.test(location.search) || !!window.FireTV;
 if (FTV) { document.documentElement.className += ' ftv'; }
+function ftvWarm(pk) { if (window.FireTV && window.FireTV.warm) { window.FireTV.warm(pk); } }
 function ftvGo(u) { if (window.FireTV && window.FireTV.open) { window.FireTV.open(u); } else { window.location.href = u; } }
 if (FTV) {
   var FOC = '.card,[data-type],[data-plat],#go,#q,select,button,a.x';
@@ -214,23 +220,23 @@ function ftvIntent(plat, j) {
 function ftvOpenTitle(t, j) {
   var u = ftvIntent(t.p, j);
   var pk = FPK[t.p];
-  if (!u) { ftvGo('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + pk + ';end'); return; }
+  if (!u) { ftvWarm(pk); return; }
   var key = 'warm_' + pk, now = Date.now(), last = 0;
   try { last = +localStorage.getItem(key) || 0; } catch (x) {}
   try { localStorage.setItem(key, String(now)); } catch (x) {}
   if (now - last > 600000) {
-    ftvGo('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + pk + ';end');
+    ftvWarm(pk);
     setTimeout(function () { ftvGo(u); }, 6000);
   } else { ftvGo(u); }
 }
 function openTitleApp(t) {
   var done = false;
   function go(u) { if (!done) { done = true; window.location.href = u; } }
-  var to = setTimeout(function () { if (FTV) { done = true; ftvGo('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + FPK[t.p] + ';end'); } else { go(OPEN[t.p](t.t)); } }, 8000);
+  var to = setTimeout(function () { if (FTV) { done = true; ftvWarm(FPK[t.p]); } else { go(OPEN[t.p](t.t)); } }, 8000);
   var y = (t.d || '').slice(0, 4);
   fetch(NOW_API + '?p=' + SHORT[t.p] + '&t=' + encodeURIComponent(t.t) + (y ? '&y=' + y : '')).then(function (r) { return r.json(); }).then(function (j) {
     clearTimeout(to);
-    if (FTV) { done = true; if (j && j.found) { ftvOpenTitle(t, j); } else { ftvGo('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + FPK[t.p] + ';end'); } return; }
+    if (FTV) { done = true; if (j && j.found) { ftvOpenTitle(t, j); } else { ftvWarm(FPK[t.p]); } return; }
     var u = j && j.found ? titleIntent(t.p, j) : null;
     if (u && t.p === 'HBO Max') {
       var now = Date.now(), last = 0;

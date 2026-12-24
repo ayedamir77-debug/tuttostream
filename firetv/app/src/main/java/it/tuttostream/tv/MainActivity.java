@@ -20,6 +20,17 @@ public class MainActivity extends Activity {
 
     class Bridge {
         @JavascriptInterface
+        public void warm(final String pkg) {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+                    if (i == null) { i = getPackageManager().getLeanbackLaunchIntentForPackage(pkg); }
+                    if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); }
+                } catch (Exception e) { }
+            } });
+        }
+
+        @JavascriptInterface
         public void open(final String uri) {
             runOnUiThread(new Runnable() { public void run() { launch(uri); } });
         }
