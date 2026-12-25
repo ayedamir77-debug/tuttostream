@@ -104,8 +104,8 @@ html.ftv .card:focus .poster{outline:4px solid #fff;transform:scale(1.04)}
 <div id="ps"><div id="pb"></div></div>
 <script>
 var TMDB_KEY = '5e298a74d8be0ac6a590f9eaf348f467';
-var NAMES = ['Netflix', 'Prime Video', 'Disney+', 'NOW', 'HBO Max'];
-var PROV = {'Netflix': 8, 'Prime Video': 119, 'Disney+': 337};
+var NAMES = ['Netflix', 'Prime Video', 'Disney+', 'NOW', 'HBO Max', 'Timvision'];
+var PROV = {'Netflix': 8, 'Prime Video': 119, 'Disney+': 337, 'Timvision': 109};
 var PNAME = {'NOW': /^now/i, 'HBO Max': /^(hbo max|max)$/i};
 /* link che su Android aprono l'app se e' installata (altrimenti il sito) */
 /* Su Android forzo l'app con un "intent"; se l'app non c'e' si apre il sito */
@@ -209,6 +209,7 @@ var OPEN = {
   'Prime Video': function (t) { var p = '/search?phrase=' + encodeURIComponent(t); return appLink('com.amazon.avod.thirdpartyclient', 'www.primevideo.com', p, 'https://www.primevideo.com' + p); },
   'Disney+': function (t) { var p = '/search?q=' + encodeURIComponent(t); return appLink('com.disney.disneyplus', 'www.disneyplus.com', p, 'https://www.disneyplus.com' + p); },
   'NOW': function () { return 'https://www.nowtv.it/'; },
+  'Timvision': function () { return appLink('it.telecomitalia.cubovision', 'www.timvision.it', '/', 'https://www.timvision.it/'); },
   'HBO Max': function (t) { var p = '/search?q=' + encodeURIComponent(t); return appLink('com.wbd.stream', 'play.hbomax.com', p, 'https://play.hbomax.com' + p); }
 };
 function ia(pkg, scheme, rest, web) {
@@ -282,7 +283,7 @@ function draw() {
   save();
 }
 var NOW_API = 'https://umnofttnykxbxfrnbwtw.supabase.co/functions/v1/now-link';
-var SHORT = {'NOW': 'ntv', 'Netflix': 'nfx', 'Disney+': 'dnp', 'HBO Max': 'mxx', 'Prime Video': 'prv'};
+var SHORT = {'NOW': 'ntv', 'Netflix': 'nfx', 'Disney+': 'dnp', 'HBO Max': 'mxx', 'Prime Video': 'prv', 'Timvision': 'tvi'};
 function titleIntent(plat, j) {
   var f = function (web) { return ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end'; };
   if (plat === 'NOW' && j.type === 'SHOW' && j.serie) { var sl = j.slug || String(j.title || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); return 'intent://www.nowtv.it/watch/asset/tv/' + sl + '/' + j.serie + '#Intent;scheme=https;package=com.nowtv.it' + f('https://www.nowtv.it/'); }
@@ -295,7 +296,7 @@ function titleIntent(plat, j) {
   return null;
 }
 
-var FPK = {'Netflix': 'com.netflix.ninja', 'Prime Video': 'com.amazon.firebat', 'Disney+': 'com.disney.disneyplus', 'HBO Max': 'com.hbo.hbonow', 'NOW': 'com.nowtv.it'};
+var FPK = {'Netflix': 'com.netflix.ninja', 'Prime Video': 'com.amazon.firebat', 'Disney+': 'com.disney.disneyplus', 'HBO Max': 'com.hbo.hbonow', 'NOW': 'com.nowtv.it', 'Timvision': 'it.telecomitalia.cubovision'};
 function ftvIntent(plat, j) {
   var pk = FPK[plat], tail = ';package=' + pk + ';end', sl;
   if (plat === 'Netflix' && j.nid) { return 'intent://www.netflix.com/title/' + j.nid + '#Intent;scheme=https;component=com.netflix.ninja/.MainActivity;S.source=30;end'; }
@@ -432,7 +433,7 @@ function fetchAll(tok) {
   }
   var firsts = [];
   NAMES.forEach(function (n) {
-    if (!PROV[n]) { return; }
+    if (!PROV[n] || plats().indexOf(n) < 0) { return; }
     ['movie', 'tv'].forEach(function (ty) {
       firsts.push(page(n, ty, 1).then(function (tp) {
         for (var pg = 2; pg <= tp; pg++) { (function (p2) { queue.push(function () { return page(n, ty, p2); }); })(pg); }
@@ -463,7 +464,7 @@ function fetchAll(tok) {
 function load() {
   var LT = ++LOADID;
   try {
-    var c = JSON.parse(localStorage.getItem('cat_tel_cache3_' + LK));
+    var c = JSON.parse(localStorage.getItem('cat_tel_cache4_' + LK));
     if (c && Date.now() - c.at < 12 * 3600 * 1000 && c.items && c.items.length && c.logos && c.ids && c.gm) {
       LOGO = c.logos; PROV = c.ids; GM = c.gm;
       TITLES = c.items.map(function (a) { return fin({t: a[0], p: NAMES[a[1]], ty: a[2] ? 'tv' : 'movie', gi: a[3], pp: a[4]}); });
@@ -488,7 +489,7 @@ function load() {
     if (LT !== LOADID) { return; }
     TITLES = items; draw();
     try {
-      localStorage.setItem('cat_tel_cache3_' + LK, JSON.stringify({at: Date.now(), logos: LOGO, ids: PROV, gm: GM,
+      localStorage.setItem('cat_tel_cache4_' + LK, JSON.stringify({at: Date.now(), logos: LOGO, ids: PROV, gm: GM,
         items: items.map(function (o) { return [o.t, NAMES.indexOf(o.p), o.ty === 'tv' ? 1 : 0, o.gi, o.pp]; })}));
     } catch (e) {}
   }).catch(function (e) { $('msg').style.display = 'block'; $('msg').textContent = tr('errload') + ' (' + (e && e.message ? e.message : 'rete') + ')'; });
@@ -518,7 +519,7 @@ $('q').addEventListener('input', function (e) { if (!e.target.value) { search(''
 $('go').addEventListener('click', function () { search($('q').value); });
 
 /* ---- Scelta piattaforme (solo nell'app Android) ---- */
-var CAND = {'Netflix': ['com.netflix.mediaclient', 'com.netflix.ninja'], 'Prime Video': ['com.amazon.avod.thirdpartyclient', 'com.amazon.firebat', 'com.amazon.amazonvideo.livingroom'], 'Disney+': ['com.disney.disneyplus'], 'NOW': ['com.nowtv.it'], 'HBO Max': ['com.wbd.stream', 'com.hbo.hbonow']};
+var CAND = {'Netflix': ['com.netflix.mediaclient', 'com.netflix.ninja'], 'Prime Video': ['com.amazon.avod.thirdpartyclient', 'com.amazon.firebat', 'com.amazon.amazonvideo.livingroom'], 'Disney+': ['com.disney.disneyplus'], 'NOW': ['com.nowtv.it'], 'Timvision': ['it.telecomitalia.cubovision'], 'HBO Max': ['com.wbd.stream', 'com.hbo.hbonow']};
 function instPkg(n) {
   if (!BR) { return ''; }
   var have = ',' + BR.installed(CAND[n].join(',')) + ',';
@@ -527,7 +528,7 @@ function instPkg(n) {
 }
 function syncPk() { if (BR && FTV) { NAMES.forEach(function (n) { var r = instPkg(n); if (r) { FPK[n] = r; } }); } }
 var PICK = [];
-function plats() { return LANGS[LK].c === 'IT' ? NAMES : NAMES.filter(function (n) { return n !== 'NOW'; }); }
+function plats() { return LANGS[LK].c === 'IT' ? NAMES : NAMES.filter(function (n) { return n !== 'NOW' && n !== 'Timvision'; }); }
 function applyUi() {
   $('q').placeholder = tr('ph');
   $('gtt').textContent = tr('gtitle'); $('gx').textContent = tr('close');
@@ -540,7 +541,7 @@ function setLang(k) {
   LK = k;
   try { localStorage.setItem('cat_lang', k); } catch (e) {}
   S.genre = ''; TITLES = []; SR = []; q = ''; $('q').value = '';
-  PROV = {'Netflix': 8, 'Prime Video': 119, 'Disney+': 337};
+  PROV = {'Netflix': 8, 'Prime Video': 119, 'Disney+': 337, 'Timvision': 109};
   applyUi(); renderOb(); LIM = 60; load();
 }
 function renderOb() {
