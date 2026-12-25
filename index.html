@@ -324,6 +324,7 @@ function jwLookup(plat, title, y) {
   return fetch(NOW_API + '?p=' + SHORT[plat] + '&t=' + encodeURIComponent(title) + (y ? '&y=' + y : '')).then(function (r) { return r.json(); });
 }
 function openTitleApp(t) {
+  if (t.p === 'Timvision' && BR) { ftvWarm(instPkg('Timvision') || FPK['Timvision']); return; }
   var done = false;
   function go(u) { if (!done) { done = true; window.location.href = u; } }
   var to = setTimeout(function () { if (FTV) { done = true; ftvWarm(FPK[t.p]); } else { go(OPEN[t.p](t.t)); } }, 8000);

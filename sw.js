@@ -1,4 +1,4 @@
-const CACHE = 'catalogo-v33';
+const CACHE = 'catalogo-v34';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'icon-192.png', 'icon-512.png'])).then(() => self.skipWaiting()));
 });
